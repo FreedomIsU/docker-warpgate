@@ -1,0 +1,38 @@
+services:
+  warpgate:
+    image: ghcr.io/warp-tech/warpgate:latest
+    container_name: warpgate
+    restart: unless-stopped
+
+    ports:
+      - "${SSH_PORT:-2222}:2222"       # SSH Bastion
+      - "${HTTPS_PORT:-8888}:8888"     # HTTPS Admin UI + Web SSH
+      - "${MYSQL_PORT:-3306}:3306"     # MySQL Bastion (optional)
+
+    volumes:
+      - ./config/warpgate.yaml:/data/warpgate.yaml:ro
+      - warpgate_data:/data
+      - /etc/localtime:/etc/localtime:ro
+
+    environment:
+      - RUST_LOG=${LOG_LEVEL:-info}
+
+    command: ["--config", "/data/warpgate.yaml", "run"]
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsk", "https://localhost:8888/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+    networks:
+      - warpgate_net
+
+volumes:
+  warpgate_data:
+    driver: local
+
+networks:
+  warpgate_net:
+    driver: bridge

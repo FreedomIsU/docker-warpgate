@@ -1,0 +1,12 @@
+# Environment variables (may contain secrets)
+.env
+
+# Docker volume data (if mounted locally)
+data/
+
+# Auto-generated TLS certificates
+config/tls/
+
+# OS
+.DS_Store
+Thumbs.db

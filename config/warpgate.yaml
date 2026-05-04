@@ -1,0 +1,84 @@
+# ─────────────────────────────────────────────────────
+#  warpgate.yaml — Warpgate Configuration
+#  Docs: https://github.com/warp-tech/warpgate
+# ─────────────────────────────────────────────────────
+
+# ── Database ─────────────────────────────────────────
+database_url: sqlite:/data/db          # SQLite DB path inside the volume
+
+# ── SSH Listener ─────────────────────────────────────
+ssh:
+  enable: true
+  listen: 0.0.0.0:2222                 # Port for incoming SSH connections
+  host_key_verification: auto_accept   # auto_accept | prompt | reject
+
+# ── HTTPS Listener (Admin UI + Web SSH) ──────────────
+http:
+  enable: true
+  listen: 0.0.0.0:8888
+  certificate: /data/tls/cert.pem      # TLS certificate
+  key: /data/tls/key.pem               # TLS private key
+  # A self-signed certificate is generated automatically on first run.
+
+# ── MySQL Listener ────────────────────────────────────
+mysql:
+  enable: false                        # Set to true to enable MySQL proxying
+  listen: 0.0.0.0:3306
+  certificate: /data/tls/cert.pem
+  key: /data/tls/key.pem
+
+# ── Logging ───────────────────────────────────────────
+# Controlled by the RUST_LOG environment variable in docker-compose.yml.
+# Possible values: error | warn | info | debug | trace
+
+# ── Users ─────────────────────────────────────────────
+# Users are created via the Admin UI (https://<host>:8888)
+# or via CLI commands inside the container.
+#
+# CLI example:
+#   docker exec -it warpgate warpgate --config /data/warpgate.yaml \
+#     create-user --username admin --role admin
+
+# ── Targets ───────────────────────────────────────────
+# Targets are the servers / services that Warpgate proxies connections to.
+#
+# SSH target example:
+#
+# targets:
+#   - name: my-linux-server
+#     allow_roles:
+#       - admins
+#     ssh:
+#       host: 192.168.1.10
+#       port: 22
+#       username: ubuntu
+#
+# HTTP target example:
+#
+#   - name: internal-app
+#     allow_roles:
+#       - developers
+#     http:
+#       url: http://192.168.1.20:3000
+#
+# MySQL target example:
+#
+#   - name: production-db
+#     allow_roles:
+#       - dba
+#     mysql:
+#       host: 192.168.1.30
+#       port: 3306
+
+# ── Roles ─────────────────────────────────────────────
+# Roles are created and assigned in the Admin UI.
+# Each target has an allow_roles list — only users with a matching
+# role can connect to that target.
+
+# ── Authentication ────────────────────────────────────
+# Warpgate supports multiple auth methods per user:
+#   - Password
+#   - SSH public key
+#   - TOTP / OTP (Google Authenticator compatible)
+#   - SSO via OpenID Connect
+# Configure per-user in Admin UI → Users → Edit.
